@@ -8,8 +8,8 @@ spec:
     name: Beibing
     website: https://blog.zzrbk.xyz
   logo: logo.svg
-  homepage: https://blog.zzrbk.xyz
-  issues: https://blog.zzrbk.xyz/about
+  homepage: https://github.com/beibing173/halo-plugin-cleanup-banner
+  issues: https://github.com/beibing173/halo-plugin-cleanup-banner/issues
   displayName: "作者自评"
   description: "在文章标题下方显示作者自评，由作者逐篇勾选"
   license:

@@ -3,7 +3,8 @@
 依据官方[插件发布验收清单]与[应用市场审核指南]自查，以下仅记录本次实际执行并观察到的结果，未执行的项目明确标注。
 
 ```
-Commit and tag: 2a54809, v1.0.0（本地仓库，尚未推送远程）
+Repository: https://github.com/beibing173/halo-plugin-cleanup-banner
+Commit and tag: main, v1.0.0（推送至上述公开仓库）
 Plugin version: 1.0.0
 Halo versions tested: 2.23.0（声明范围 >=2.23.0 的最低版本；更高版本未测）
 Clean install: pass
