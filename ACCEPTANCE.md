@@ -3,7 +3,7 @@
 依据官方[插件发布验收清单]与[应用市场审核指南]自查，以下仅记录本次实际执行并观察到的结果，未执行的项目明确标注。
 
 ```
-Commit and tag: 本地工程（未初始化 git 仓库，无 tag）
+Commit and tag: 2a54809, v1.0.0（本地仓库，尚未推送远程）
 Plugin version: 1.0.0
 Halo versions tested: 2.23.0（声明范围 >=2.23.0 的最低版本；更高版本未测）
 Clean install: pass
@@ -43,7 +43,7 @@ Artifact path and SHA-256: build/libs/halo-cleanup-banner-1.0.0.jar
 
 ## 功能验证
 
-通过 Console/扩展 API 在默认文章 `hello-halo` 上写入 `metadata.annotations`，再用匿名请求访问 `/archives/hello-halo` 检查渲染结果：
+第一轮通过 Console/扩展 API 在默认文章 `hello-halo` 上写入 `metadata.annotations`，再用匿名请求访问 `/archives/hello-halo` 检查渲染结果：
 
 | 场景 | 结果 |
 | --- | --- |
@@ -51,6 +51,18 @@ Artifact path and SHA-256: build/libs/halo-cleanup-banner-1.0.0.jar
 | 勾选 `cleanup.messy`、`cleanup.polish` | 自评框出现，含「内容过于杂乱」「需要润色」；未勾选项（如「尚未写完」）不渲染 |
 | 取消勾选 | 自评框消失 |
 | 位置 | `<h1>Hello Halo</h1>` 之后，`<article id="content">` 内第一个元素，正文 `<h2>` 之前 |
+
+第一轮是**直接写标注值**，绕过了后台表单，因此没覆盖"站长能否找到并操作勾选项"这一环。补做的一轮用真实浏览器（Chromium）走完整后台 UI 流程：
+
+| 步骤 | 结果 |
+| --- | --- |
+| 全新 Halo 2.23.0 实例，安装并启用 JAR | phase `STARTED`；`/apis/uc.api.halo.run/v1alpha1/annotationsettings?targetRef=content.halo.run/Post` 返回插件的 5 个 checkbox，标签 `plugin.halo.run/plugin-name=cleanup-banner` |
+| 打开文章编辑页 | 页面默认看不到任何勾选项；勾选项不在编辑器工具栏 |
+| 点右上角「设置」→「文章设置」抽屉 → 拉到底部「元数据」 | 出现 5 个复选框及「查看更多」 |
+| 勾选「内容过于杂乱」→ 点抽屉内「保存」 | `cleanup.messy` 写入 `metadata.annotations` |
+| 匿名访问 `/archives/hello-halo` | 出现 `cleanup-self-note` 自评框，含「内容过于杂乱」 |
+
+**结论**：安装启用后前台没有任何变化是预期行为，必须逐篇在设置抽屉底部的元数据区勾选。误点编辑器顶部「保存」而不先点抽屉内「保存」，勾选不会写入。README 已补上精确路径。
 
 ## 安全与权限
 
