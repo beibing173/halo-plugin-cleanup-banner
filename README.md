@@ -76,6 +76,6 @@ MIT，见 [LICENSE](./LICENSE)。Logo 为原创 SVG，无第三方图片、字�
 
 ## 反馈
 
-作者：Beibing · <https://blog.zzrbk.xyz>
+作者：[@beibing173](https://github.com/beibing173) · <https://blog.zzrbk.xyz>
 
 问题反馈与建议请提交到 <https://github.com/beibing173/halo-plugin-cleanup-banner/issues>。

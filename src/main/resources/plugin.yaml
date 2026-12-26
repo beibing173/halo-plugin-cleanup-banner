@@ -5,7 +5,7 @@ metadata:
 spec:
   requires: ">=2.23.0"
   author:
-    name: Beibing
+    name: beibing173
     website: https://blog.zzrbk.xyz
   logo: logo.svg
   homepage: https://github.com/beibing173/halo-plugin-cleanup-banner
