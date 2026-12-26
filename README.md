@@ -34,6 +34,8 @@
 
 取消勾选、按同样顺序保存后，展示框随即消失。每篇文章都要单独操作一次。
 
+![后台勾选位置（① 设置 → ② 元数据 → ③ 抽屉保存）](./docs/where-to-check.png)
+
 新增一种自评项：在 `extensions/annotation-setting.yaml` 中复制一段 checkbox（修改 `name` 与 `label`），并在 `CleanupBannerPostContentHandler` 的 `ITEMS` 中加一条对应文案，然后重新构建。
 
 新增一种自评项：在 `extensions/annotation-setting.yaml` 中复制一段 checkbox（修改 `name` 与 `label`），并在 `CleanupBannerPostContentHandler` 的 `ITEMS` 中加一条对应文案，然后重新构建。
