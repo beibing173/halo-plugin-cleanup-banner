@@ -1,0 +1,40 @@
+# 文章编辑页「元数据」区的勾选框，值存入 post.metadata.annotations
+apiVersion: v1alpha1
+kind: AnnotationSetting
+metadata:
+  name: cleanup-banner-post-flags
+spec:
+  targetRef:
+    group: content.halo.run
+    kind: Post
+  formSchema:
+    - $formkit: checkbox
+      name: cleanup.messy
+      label: 内容过于杂乱
+      value: "false"
+      on-value: "true"
+      off-value: "false"
+    - $formkit: checkbox
+      name: cleanup.polish
+      label: 需要润色
+      value: "false"
+      on-value: "true"
+      off-value: "false"
+    - $formkit: checkbox
+      name: cleanup.source
+      label: 缺少来源
+      value: "false"
+      on-value: "true"
+      off-value: "false"
+    - $formkit: checkbox
+      name: cleanup.outdated
+      label: 内容过时
+      value: "false"
+      on-value: "true"
+      off-value: "false"
+    - $formkit: checkbox
+      name: cleanup.draft
+      label: 尚未写完
+      value: "false"
+      on-value: "true"
+      off-value: "false"

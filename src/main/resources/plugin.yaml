@@ -1,0 +1,17 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: Plugin
+metadata:
+  name: cleanup-banner
+spec:
+  requires: ">=2.23.0"
+  author:
+    name: Beibing
+    website: https://blog.zzrbk.xyz
+  logo: logo.svg
+  homepage: https://blog.zzrbk.xyz
+  issues: https://blog.zzrbk.xyz/about
+  displayName: "作者自评"
+  description: "在文章标题下方显示作者自评，由作者逐篇勾选"
+  license:
+    - name: "MIT"
+      url: "https://opensource.org/license/mit"

@@ -1,0 +1,7 @@
+pluginManagement {
+    repositories {
+        maven { url 'https://mirrors.cloud.tencent.com/nexus/repository/gradle-plugins/' }
+        gradlePluginPortal()
+    }
+}
+rootProject.name = 'halo-cleanup-banner'
