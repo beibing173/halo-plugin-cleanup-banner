@@ -63,7 +63,16 @@ Artifact path and SHA-256: build/libs/halo-cleanup-banner-1.1.0.jar
 | 接口筛选 | `?flag=messy` → 1；`?flag=polish` → 0；`?level=wip` → 1 |
 | 匿名访问汇总接口 | 被重定向到登录页 HTML，不返回 JSON 数据 |
 
-1.0.0 阶段已用真实浏览器（Chromium）验证过后台「设置 → 元数据 → 抽屉保存」路径，本版新增字段沿用同一 `AnnotationSetting` 资源；本轮为接口写入标注，未重复浏览器 UI 操作。
+后台界面（Chromium 实机）：
+
+| 页面 | 结果 |
+| --- | --- |
+| 插件列表 | 显示「作者自评 1.1.0」及更新后的描述 |
+| 插件详情页 | 出现「展示设置」「自评项」两个设置分组与「权限模板：查看自评汇总」，无 JS 异常 |
+| 展示设置表单 | 8 个字段全部渲染，含 radio 配色选项与「保存」按钮 |
+| 自评项表单 | `array` 组件渲染 5 项及对应 key，无 JS 异常 |
+
+真实界面截图保存在 `docs/settings-general.png` 与 `docs/settings-items.png`；1.0.0 阶段另有 `docs/where-to-check.png` 标注后台勾选路径。本版通过接口写入标注，未重复浏览器抽屉保存操作。
 
 ## 安全与权限
 
@@ -77,5 +86,5 @@ Artifact path and SHA-256: build/libs/halo-cleanup-banner-1.1.0.jar
 
 - 声明范围内更高 Halo 版本（如 2.28.x）的兼容性，未实机测试。
 - 1.0.0 → 1.1.0 的覆盖安装升级路径未做实机验证（仅验证卸载后重装）。
-- 1.1.0 新增设置页的浏览器 UI 交互未重复走 Chromium 流程（通过 Setting 资源与 json-config 接口验证）。
+- 设置表单的保存点击操作未做浏览器实测（通过 `json-config` 接口验证配置读写与渲染联动）。
 - 应用市场审核结论由 Halo 运营方决定，本地自查不保证通过。

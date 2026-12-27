@@ -148,6 +148,12 @@ GET /apis/console.api.cleanup.zzrbk.xyz/v1alpha1/reviews?flag=messy&level=wip&si
 - `definitions` 固定五项，新增标注键需改资源文件并重新构建。
 - 汇总接口为按需查询，单次最多扫描 1000 篇文章，超出部分不计入统计。
 
+## 界面截图
+
+- [后台标注位置](./docs/where-to-check.png)：① 设置 → ② 元数据 → ③ 抽屉保存
+- [展示设置](./docs/settings-general.png)：插件详情页「展示设置」表单
+- [自评项](./docs/settings-items.png)：插件详情页「自评项」表单
+
 ## 功能与兼容性验证
 
 已在本地干净 Halo 2.23.0 实例（JDK 21、H2、theme-earth 1.13.1）完成安装、启用、设置保存、逐篇标注与渲染、结构化数据、汇总接口筛选与统计、停用、启用、卸载、重装、重启验证，记录见 [ACCEPTANCE.md](./ACCEPTANCE.md)。

@@ -35,13 +35,14 @@
 | `src/main/resources/extensions/role-template.yaml` | 新增：汇总接口最小权限角色模板 |
 | `README.md` | 重写功能、设置、结构化数据、汇总接口、兼容性说明；修复重复段落与 AI 提醒 |
 | `CHANGELOG.md`、`ACCEPTANCE.md` | 更新版本记录与实机验收结果 |
+| `docs/settings-general.png`、`docs/settings-items.png` | 新增：插件设置页真实界面截图 |
 | `theme-snippet.html` | 删除（外观改由设置控制） |
 
 ## 四、复现与验证步骤
 
 1. 构建：`./gradlew clean build -Pversion=1.1.0`，产物 `build/libs/halo-cleanup-banner-1.1.0.jar`。
 2. 在 Halo 2.23.0 后台「插件」上传并启用，确认版本 1.1.0、状态「已启用」。
-3. 打开插件「设置」，可见 general 与 items 两组表单并带默认值；修改标题、配色、启用状态后保存，前台立即生效。
+3. 打开插件详情页，可见「展示设置」「自评项」两个分组与「权限模板：查看自评汇总」；表单带完整默认值，修改标题、配色、启用状态后保存，前台立即生效（截图见 `docs/`）。
 4. 打开文章 → 右上角「设置」 → 抽屉底部「元数据」，勾选自评项、选完善程度、填作者说明，点抽屉内「保存」再发布；前台标题下、正文上出现自评框，含徽标、计数、`data-cleanup-*` 与 JSON-LD。
 5. 带管理员会话访问 `/apis/console.api.cleanup.zzrbk.xyz/v1alpha1/reviews?flag=messy&level=wip`，可得到文章列表与 `flagCounts`/`levelCounts`；匿名访问被重定向到登录页，不返回数据。
 6. 停用、启用、卸载、重装：前台输出与汇总接口随插件状态上线/下线，文章标注值与配置默认值在重装后保持一致。
