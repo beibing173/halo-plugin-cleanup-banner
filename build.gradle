@@ -3,8 +3,8 @@ plugins {
     id "run.halo.plugin.devtools" version "0.6.2"
 }
 
-group 'run.halo.cleanup'
-version = providers.gradleProperty('version').getOrElse('1.0.0')
+group 'xyz.zzrbk.halo.cleanupbanner'
+version = providers.gradleProperty('version').getOrElse('1.1.0')
 
 repositories {
     maven { url 'https://mirrors.tencent.com/nexus/repository/maven-public/' }

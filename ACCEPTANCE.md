@@ -1,32 +1,34 @@
-# 发布验收记录
+# 发布验收记录（v1.1.0）
 
-依据官方[插件发布验收清单]与[应用市场审核指南]自查，以下仅记录本次实际执行并观察到的结果，未执行的项目明确标注。
+依据官方[插件发布验收清单]与[应用市场审核指南]自查，以下仅记录本次实际执行并观察到的结果，未执行的项目明确标注。整改对应关系见 [RESUBMISSION.md](./RESUBMISSION.md)。
 
 ```
 Repository: https://github.com/beibing173/halo-plugin-cleanup-banner
-Commit and tag: main, v1.0.0（推送至上述公开仓库）
-Plugin version: 1.0.0
+Plugin version: 1.1.0
 Halo versions tested: 2.23.0（声明范围 >=2.23.0 的最低版本；更高版本未测）
 Clean install: pass
-Upgrade from: 未测试（首发版本，无上一正式版）
-Commands run: ./gradlew clean build -Pversion=1.0.0
-              jar tf build/libs/halo-cleanup-banner-1.0.0.jar
-              unzip -p build/libs/halo-cleanup-banner-1.0.0.jar plugin.yaml
-              unzip -p build/libs/halo-cleanup-banner-1.0.0.jar META-INF/MANIFEST.MF
-              sha256sum build/libs/halo-cleanup-banner-1.0.0.jar
-Roles and dependency states checked: 匿名访客访问文章页；插件启用/停用/卸载/重装/重启；无额外角色或权限申请
-Known limitations: 自评框随 post.content 渲染，位于 article#content 内、正文之前；少数不按标准方式渲染正文的主题需自行适配
-Artifact path and SHA-256: build/libs/halo-cleanup-banner-1.0.0.jar
-                           b256d56d5cea090a0ed84bed75654015cabb7be1f8537381eb4828f023f58629
+Upgrade from: 1.0.0 标注数据兼容（未做覆盖安装实机升级，标注存于文章元数据，无迁移逻辑）
+Commands run: ./gradlew clean build -Pversion=1.1.0
+              jar tf build/libs/halo-cleanup-banner-1.1.0.jar
+              unzip -p build/libs/halo-cleanup-banner-1.1.0.jar plugin.yaml
+              unzip -p build/libs/halo-cleanup-banner-1.1.0.jar META-INF/plugin-components.idx
+              sha256sum build/libs/halo-cleanup-banner-1.1.0.jar
+Roles and dependency states checked: 匿名访客访问文章页与汇总接口；插件启用/停用/卸载/重装/重启；
+                                     自定义接口角色模板与最小权限
+Known limitations: 自评框随 post.content 渲染，位于 article#content 内、正文之前；
+                   少数不按标准方式渲染正文的主题需自行适配
+Artifact path and SHA-256: build/libs/halo-cleanup-banner-1.1.0.jar
+                           cb8c67af0537b1cbbe5e334180d510959009387c373e739ad5f5f22835f88fbf
 ```
 
 ## 构建与制品
 
-- `./gradlew clean build -Pversion=1.0.0` 通过，产物文件名、Gradle 版本、JAR 内 `spec.version` 三处均为 `1.0.0`。
-- JAR 根目录含 `plugin.yaml`、`logo.svg`、`extensions/annotation-setting.yaml`、`META-INF/plugin-components.idx`（内容 `run.halo.cleanup.CleanupBannerPostContentHandler`）与编译后的 class。
-- MANIFEST 含 `Plugin-Main-Class: run.halo.app.plugin.BasePlugin`、`Implementation-Version: 1.0.0`、`Build-Jdk-Spec: 21`。
-- JAR 内 `plugin.yaml` 已由构建注入 `version: "1.0.0"`，`requires`、`author`、`logo`、`homepage`、`issues`、`license` 与源文件一致。
-- JAR 中无凭据、私钥、`.env`、测试数据或本地工作目录。
+- `./gradlew clean build -Pversion=1.1.0` 通过，产物文件名、Gradle 项目版本、JAR 内 `spec.version` 三处均为 `1.1.0`。
+- JAR 根目录含 `plugin.yaml`、`logo.svg`、`extensions/annotation-setting.yaml`、`extensions/settings.yaml`、`extensions/role-template.yaml`、`META-INF/plugin-components.idx` 与编译后的 class。
+- `META-INF/plugin-components.idx` 内容为 `xyz.zzrbk.halo.cleanupbanner.CleanupBannerEndpoint` 与 `xyz.zzrbk.halo.cleanupbanner.CleanupBannerPostContentHandler`；JAR 内无 `run.halo.*` 自有类（审核意见 1）。
+- JAR 内 `plugin.yaml` 由构建注入 `version: "1.1.0"`，含 `settingName: cleanup-banner-settings`、`configMapName: cleanup-banner-configmap`、`repo`、更新后的 `description`，`requires: ">=2.23.0"` 无首尾空白。
+- MANIFEST 含 `Plugin-Main-Class: run.halo.app.plugin.BasePlugin`、`Implementation-Version: 1.1.0`、`Build-Jdk-Spec: 21`（前者为平台入口类，非插件自有基类）。
+- JAR 约 26 KB，无凭据、私钥、`.env`、测试数据或本地工作目录。
 
 ## 安装与生命周期
 
@@ -34,43 +36,46 @@ Artifact path and SHA-256: build/libs/halo-cleanup-banner-1.0.0.jar
 
 | 步骤 | 结果 |
 | --- | --- |
-| 上传 JAR 安装 | 200，插件列表出现 `cleanup-banner`，`displayName=作者自评`，`version=1.0.0`，初始 `PENDING` |
+| 上传 JAR 安装 | 200，插件列表出现 `cleanup-banner`，`version=1.1.0`，`displayName=作者自评` |
 | 启用 | phase `STARTED`，`enabled=true` |
-| 停用 | phase `DISABLED`，前台自评框消失 |
-| 重新启用 | phase `STARTED`，前台自评框恢复 |
-| 卸载 | 插件资源移除，前台自评框消失；文章 `cleanup.*` 标注仍保留，未删除文章内容 |
-| 重新安装同一 JAR 并启用 | phase `STARTED`，前台自评框恢复 |
-| 重启 Halo | 插件保持 `enabled=true`、phase `STARTED`，标注数据与前台效果保留 |
+| 停用 | phase `DISABLED`，前台自评框消失，汇总接口下线（非 200） |
+| 重新启用 | phase `STARTED`，前台自评框与汇总接口恢复 |
+| 卸载（`DELETE /apis/plugin.halo.run/v1alpha1/plugins/cleanup-banner`） | 插件从列表移除，前台自评框消失，汇总接口 404；文章 `cleanup.*` 标注仍保留 |
+| 重新安装同一 JAR 并启用 | phase `STARTED`，自评框恢复，设置回到表单默认值，汇总数据仍为 1 篇 |
+| 重启 Halo | 插件保持 `enabled=true`、phase `STARTED`，配置、标注数据、前台效果与汇总接口均保留 |
 
 ## 功能验证
 
-第一轮通过 Console/扩展 API 在默认文章 `hello-halo` 上写入 `metadata.annotations`，再用匿名请求访问 `/archives/hello-halo` 检查渲染结果：
+通过 Console/扩展 API 在默认文章 `hello-halo` 写入 `metadata.annotations`，用匿名请求访问 `/archives/hello-halo` 检查渲染，用管理员会话检查汇总接口与配置。
 
 | 场景 | 结果 |
 | --- | --- |
-| 未勾选 | 无 `cleanup-self-note`，无「关于这篇文章」 |
-| 勾选 `cleanup.messy`、`cleanup.polish` | 自评框出现，含「内容过于杂乱」「需要润色」；未勾选项（如「尚未写完」）不渲染 |
-| 取消勾选 | 自评框消失 |
-| 位置 | `<h1>Hello Halo</h1>` 之后，`<article id="content">` 内第一个元素，正文 `<h2>` 之前 |
+| 未标注 | 无 `cleanup-self-note`，无「关于这篇文章」 |
+| 勾选 `cleanup.messy`、`cleanup.draft`，设 `cleanup.level=wip`，填 `cleanup.note` | 自评框出现，含两项文案、待整理徽标、作者说明与引导语；未勾选项不渲染 |
+| 位置 | `<h1>Hello Halo</h1>` 之后、`<article>` 内、正文 `<h2>` 之前 |
+| 结构化属性 | `data-cleanup-flags="messy,draft"`、`data-cleanup-level="wip"`、`data-cleanup-count="2"`，默认展开 `<details open>` |
+| JSON-LD | 输出 `cleanup:AuthorReview`，含 flags、labels、level、note、itemCount |
+| XSS 转义 | note 中 `<script>alert(1)</script>` 渲染为 `&lt;script&gt;…`，JSON 中 `<` 为 `\u003c`，无原始脚本注入 |
+| 设置表单默认值 | `GET /plugins/cleanup-banner/setting` 与 `/json-config` 均返回 general（8 项）与 items（5 项定义）完整默认值 |
+| 标注表单 | `/apis/uc.api.halo.run/v1alpha1/annotationsettings?targetRef=content.halo.run/Post` 返回 5 个 checkbox + radio + textarea |
+| 配置驱动 | 改标题、深色主题、默认折叠、关闭计数与结构化数据、停用某项、开启修改时间后，前台逐项按预期变化；汇总接口标签同步变化；`reset-config` 恢复默认 |
+| 汇总接口 | `total=1`，items 含 flags/labels/level/note/permalink，`summary.flagCounts.messy=1`、`levelCounts.wip=1` |
+| 接口筛选 | `?flag=messy` → 1；`?flag=polish` → 0；`?level=wip` → 1 |
+| 匿名访问汇总接口 | 被重定向到登录页 HTML，不返回 JSON 数据 |
 
-第一轮是**直接写标注值**，绕过了后台表单，因此没覆盖"站长能否找到并操作勾选项"这一环。补做的一轮用真实浏览器（Chromium）走完整后台 UI 流程：
-
-| 步骤 | 结果 |
-| --- | --- |
-| 全新 Halo 2.23.0 实例，安装并启用 JAR | phase `STARTED`；`/apis/uc.api.halo.run/v1alpha1/annotationsettings?targetRef=content.halo.run/Post` 返回插件的 5 个 checkbox，标签 `plugin.halo.run/plugin-name=cleanup-banner` |
-| 打开文章编辑页 | 页面默认看不到任何勾选项；勾选项不在编辑器工具栏 |
-| 点右上角「设置」→「文章设置」抽屉 → 拉到底部「元数据」 | 出现 5 个复选框及「查看更多」 |
-| 勾选「内容过于杂乱」→ 点抽屉内「保存」 | `cleanup.messy` 写入 `metadata.annotations` |
-| 匿名访问 `/archives/hello-halo` | 出现 `cleanup-self-note` 自评框，含「内容过于杂乱」 |
-
-**结论**：安装启用后前台没有任何变化是预期行为，必须逐篇在设置抽屉底部的元数据区勾选。误点编辑器顶部「保存」而不先点抽屉内「保存」，勾选不会写入。README 已补上精确路径。
+1.0.0 阶段已用真实浏览器（Chromium）验证过后台「设置 → 元数据 → 抽屉保存」路径，本版新增字段沿用同一 `AnnotationSetting` 资源；本轮为接口写入标注，未重复浏览器 UI 操作。
 
 ## 安全与权限
 
-插件无自定义 Endpoint、无角色模板、无配置文件读写、无定时任务、无外部网络请求，所有资源随 JAR 本地提供；停用/卸载后无残留任务或代理。
+- 自定义接口位于 `console.api.cleanup.zzrbk.xyz` 组，默认仅超级管理员可访问；角色模板 `cleanup-banner-role-view-reviews` 只授予 `reviews` 的 `list`，符合最小必要原则。
+- 接口只读，单次最多扫描 1000 篇文章、10 秒超时，异常降级为空结果；不参与前台文章渲染。
+- 无定时任务、无事件订阅、无外部网络请求、无遥测与数据采集、无配置文件读写；所有资源随 JAR 本地提供。
+- 作者输入与设置文案写入 HTML 前转义，JSON 字符串中的 `<` 转为 `\u003c`。
+- 停用/卸载后无残留任务或代理。
 
 ## 未覆盖项
 
-- 声明范围内更高 Halo 版本（如 2.28.x）与最低版本之外的兼容性，未实机测试。
-- GitHub Release / CI/CD 工作流、应用市场截图与上架字段填写，未执行。
+- 声明范围内更高 Halo 版本（如 2.28.x）的兼容性，未实机测试。
+- 1.0.0 → 1.1.0 的覆盖安装升级路径未做实机验证（仅验证卸载后重装）。
+- 1.1.0 新增设置页的浏览器 UI 交互未重复走 Chromium 流程（通过 Setting 资源与 json-config 接口验证）。
 - 应用市场审核结论由 Halo 运营方决定，本地自查不保证通过。

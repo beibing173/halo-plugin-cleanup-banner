@@ -1,4 +1,4 @@
-# 文章编辑页「元数据」区的勾选框，值存入 post.metadata.annotations
+# 文章编辑页「元数据」区的结构化标注，值存入 post.metadata.annotations
 apiVersion: v1alpha1
 kind: AnnotationSetting
 metadata:
@@ -38,3 +38,21 @@ spec:
       value: "false"
       on-value: "true"
       off-value: "false"
+    - $formkit: radio
+      name: cleanup.level
+      label: 完善程度
+      value: ""
+      options:
+        - label: 未指定
+          value: ""
+        - label: 草稿
+          value: draft
+        - label: 待整理
+          value: wip
+        - label: 基本完成
+          value: reviewed
+    - $formkit: textarea
+      name: cleanup.note
+      label: 作者说明
+      value: ""
+      validation: length:0,500

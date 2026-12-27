@@ -9,9 +9,12 @@ spec:
     website: https://blog.zzrbk.xyz
   logo: logo.svg
   homepage: https://github.com/beibing173/halo-plugin-cleanup-banner
+  repo: https://github.com/beibing173/halo-plugin-cleanup-banner
   issues: https://github.com/beibing173/halo-plugin-cleanup-banner/issues
   displayName: "作者自评"
-  description: "在文章标题下方显示作者自评，由作者逐篇勾选"
+  description: "逐篇标注文章状态，配置化展示自评框，并提供结构化数据与跨文章汇总查询"
+  settingName: cleanup-banner-settings
+  configMapName: cleanup-banner-configmap
   license:
     - name: "MIT"
       url: "https://opensource.org/license/mit"

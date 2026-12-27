@@ -1,0 +1,103 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: cleanup-banner-settings
+spec:
+  forms:
+    - group: general
+      label: 展示设置
+      formSchema:
+        - $formkit: switch
+          name: enabled
+          label: 全站显示自评框
+          value: true
+        - $formkit: text
+          name: title
+          label: 自评框标题
+          value: 关于这篇文章
+          validation: required
+        - $formkit: textarea
+          name: intro
+          label: 引导语
+          value: 作者标记了以下内容状态，供阅读时参考。
+        - $formkit: radio
+          name: theme
+          label: 配色
+          value: light
+          options:
+            - label: 浅色
+              value: light
+            - label: 深色
+              value: dark
+            - label: 跟随系统
+              value: auto
+        - $formkit: switch
+          name: collapsible
+          label: 默认折叠
+          value: false
+        - $formkit: switch
+          name: showCount
+          label: 显示标记项数量
+          value: true
+        - $formkit: switch
+          name: showModifiedTime
+          label: 显示文章最后修改时间
+          value: false
+        - $formkit: switch
+          name: showStructuredData
+          label: 输出结构化数据（JSON-LD 与 data-* 属性）
+          value: true
+
+    - group: items
+      label: 自评项
+      formSchema:
+        - $formkit: array
+          name: definitions
+          label: 自评项定义
+          min: 5
+          max: 5
+          addButton: false
+          removeControl: false
+          addLabel: 新增自评项
+          itemLabels:
+            - type: text
+              label: $value.label
+            - type: text
+              label: $value.key
+          value:
+            - key: cleanup.messy
+              label: 内容过于杂乱
+              description: 内容组织得比较乱，结构还没理清
+              enabled: true
+            - key: cleanup.polish
+              label: 需要润色
+              description: 文字还比较粗糙，想再润色一遍
+              enabled: true
+            - key: cleanup.source
+              label: 缺少来源
+              description: 有些说法没补上参考资料
+              enabled: true
+            - key: cleanup.outdated
+              label: 内容过时
+              description: 部分信息可能已经过时，还没更新
+              enabled: true
+            - key: cleanup.draft
+              label: 尚未写完
+              description: 这篇还没写完，内容不完整
+              enabled: true
+          children:
+            - $formkit: text
+              name: key
+              label: 标注键（与后台勾选项一致）
+              validation: required
+            - $formkit: text
+              name: label
+              label: 名称
+              validation: required
+            - $formkit: textarea
+              name: description
+              label: 说明
+            - $formkit: switch
+              name: enabled
+              label: 启用
+              value: true

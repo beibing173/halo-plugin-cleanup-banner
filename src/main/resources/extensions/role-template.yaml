@@ -1,0 +1,14 @@
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: cleanup-banner-role-view-reviews
+  labels:
+    halo.run/role-template: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "作者自评"
+    rbac.authorization.halo.run/display-name: "查看自评汇总"
+    rbac.authorization.halo.run/description: "允许查询文章自评标注的聚合数据与统计结果"
+rules:
+  - apiGroups: ["console.api.cleanup.zzrbk.xyz"]
+    resources: ["reviews"]
+    verbs: ["list"]
