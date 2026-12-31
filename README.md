@@ -78,7 +78,31 @@
 | general | `showStructuredData` | true | 输出 JSON-LD 与 data-* 属性 |
 | items | `definitions` | 5 个内置项 | 每项含 `key`、`label`、`description`、`enabled` |
 
-`definitions` 的 `key` 与 `extensions/annotation-setting.yaml` 里的复选框一一对应，设置中可改名称、说明、顺序与启用状态，但不能增删项。确实需要增加新标注项时，在 `annotation-setting.yaml` 中复制一段 checkbox（修改 `name` 与 `label`），在 `settings.yaml` 的 `definitions` 默认值中加一条，再重新构建；已有文章的标注值不受影响。
+## 自定义与扩展
+
+按改动幅度分三层，前两层不需要写 Java 代码。
+
+**第一层：后台设置页（无需改代码、无需重启）**
+
+`definitions` 的 `key` 与 `extensions/annotation-setting.yaml` 里的复选框一一对应。在插件详情页「设置」中可改每个自评项的名称、说明、顺序与启用状态，也可调整标题、引导语、配色（浅色 / 深色 / 跟随系统）、默认折叠、项数量、最后修改时间、结构化数据开关。保存后立即生效，改过的文案会同时用于前台渲染和汇总接口的 `labels` 字段。
+
+**第二层：改资源文件并重新构建**
+
+设置中可以编辑但不能增删自评项。确实需要增加新标注项时：
+
+1. 在 `extensions/annotation-setting.yaml` 中复制一段 checkbox，修改 `name`（例如 `cleanup.example`）与 `label`；
+2. 在 `extensions/settings.yaml` 的 `definitions` 默认值中加一条同 `key` 的记录，并把 `min` / `max` 从 5 调整为新的项数；
+3. 执行 `./gradlew clean build -Pversion=<版本号>` 重新构建，覆盖安装并重启 Halo。
+
+`definitions` 的 `key` 必须与复选框 `name` 一致，否则该项不会被渲染，也不会进入汇总接口的统计。已有文章的标注值不受升级影响。
+
+**第三层：主题侧消费结构化数据**
+
+主题可以用 `data-cleanup-*` 属性或 `cleanup:AuthorReview` JSON-LD 自行设计样式、做筛选页或统计展示，无需改动插件代码；详见「结构化数据」与「汇总接口」两节。
+
+**欢迎提交 PR**
+
+如果你做了通用性较强、其他人也可能用得上的自定义（更多标注项、新的配色主题、汇总接口的筛选维度、主题侧消费示例等），欢迎向本仓库提交 Pull Request，而不是只留在自己的 fork 里。提交时请说明使用场景与兼容的 Halo 版本，并同步更新 README 与 `ACCEPTANCE.md`；涉及新增标注键的，请同时修改 `annotation-setting.yaml` 与 `settings.yaml` 的默认值。
 
 ## 结构化数据
 
@@ -168,4 +192,4 @@ MIT，见 [LICENSE](./LICENSE)。Logo 为原创 SVG，无第三方图片、字�
 
 作者：[@beibing173](https://github.com/beibing173) · <https://blog.zzrbk.xyz>
 
-问题反馈与建议请提交到 <https://github.com/beibing173/halo-plugin-cleanup-banner/issues>。
+问题反馈与建议请提交到 <https://github.com/beibing173/halo-plugin-cleanup-banner/issues>；通用性较强的自定义与功能增强欢迎提交 Pull Request，说明见「自定义与扩展」。
