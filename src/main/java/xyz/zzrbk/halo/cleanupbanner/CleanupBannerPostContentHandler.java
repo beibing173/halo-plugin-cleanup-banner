@@ -95,9 +95,6 @@ public class CleanupBannerPostContentHandler implements ReactivePostContentHandl
         }
 
         var html = new StringBuilder();
-        if ("auto".equals(setting.themeName())) {
-            html.append(autoThemeStyle());
-        }
         html.append(openTag(setting, flags, level, note, entries.size()));
         html.append(summary(setting, level, entries.size()));
         html.append("<div class=\"cleanup-self-note-body\" style=\"padding:0 14px 12px 14px\">");
@@ -126,10 +123,6 @@ public class CleanupBannerPostContentHandler implements ReactivePostContentHandl
         }
         html.append("</div></details>");
 
-        if (setting.isShowStructuredData()) {
-            html.append(structuredData(flags, level, note, definitions, post));
-        }
-
         var content = ctx.getContent();
         ctx.setContent(html + (content == null ? "" : content));
         return ctx;
@@ -142,11 +135,16 @@ public class CleanupBannerPostContentHandler implements ReactivePostContentHandl
             theme = setting.themeName();
         }
         var vars = themeVariables(theme);
+        var attributes = new StringBuilder();
+        if (setting.isShowStructuredData()) {
+            attributes.append(" data-cleanup-flags=\"")
+                .append(escapeHtml(String.join(",", flags))).append("\"")
+                .append(" data-cleanup-level=\"").append(escapeHtml(level)).append("\"")
+                .append(" data-cleanup-count=\"").append(count).append("\"")
+                .append(" data-cleanup-note=\"").append(escapeHtml(trim(note, 200))).append("\"");
+        }
         return "<details class=\"cleanup-self-note\" data-cb-theme=\"" + theme + "\""
-            + " data-cleanup-flags=\"" + escapeHtml(String.join(",", flags)) + "\""
-            + " data-cleanup-level=\"" + escapeHtml(level) + "\""
-            + " data-cleanup-count=\"" + count + "\""
-            + " data-cleanup-note=\"" + escapeHtml(trim(note, 200)) + "\""
+            + attributes
             + (setting.isCollapsible() ? "" : " open")
             + " style=\"" + vars + "display:block;width:100%;box-sizing:border-box;"
             + "background:var(--cb-bg);color:var(--cb-text);border:1px solid var(--cb-border);"
@@ -159,17 +157,18 @@ public class CleanupBannerPostContentHandler implements ReactivePostContentHandl
             return "--cb-bg:#1c2128;--cb-border:#30363d;--cb-text:#e6edf3;"
                 + "--cb-muted:#9da7b3;--cb-accent:#d2a751;--cb-summary:#2b2617;";
         }
+        if ("auto".equals(theme)) {
+            // 使用 CSS light-dark() 跟随系统，不向正文注入 style/script 标签。
+            return "color-scheme:light dark;"
+                + "--cb-bg:light-dark(#fff,#1c2128);"
+                + "--cb-border:light-dark(#e4e7ec,#30363d);"
+                + "--cb-text:light-dark(#1f2328,#e6edf3);"
+                + "--cb-muted:light-dark(#667085,#9da7b3);"
+                + "--cb-accent:light-dark(#dcb25e,#d2a751);"
+                + "--cb-summary:light-dark(#fbf6ea,#2b2617);";
+        }
         return "--cb-bg:#fff;--cb-border:#e4e7ec;--cb-text:#1f2328;"
             + "--cb-muted:#667085;--cb-accent:#dcb25e;--cb-summary:#fbf6ea;";
-    }
-
-    private String autoThemeStyle() {
-        return "<style class=\"cleanup-self-note-style\">"
-            + "@media (prefers-color-scheme: dark) {"
-            + ".cleanup-self-note[data-cb-theme=\"auto\"]{"
-            + "--cb-bg:#1c2128;--cb-border:#30363d;--cb-text:#e6edf3;"
-            + "--cb-muted:#9da7b3;--cb-accent:#d2a751;--cb-summary:#2b2617;}}"
-            + "</style>";
     }
 
     private String summary(GeneralSetting setting, String level, int count) {
@@ -191,70 +190,8 @@ public class CleanupBannerPostContentHandler implements ReactivePostContentHandl
         return sb.append("</summary>").toString();
     }
 
-    /** 插件自有命名空间的 JSON-LD，供主题或第三方按结构化方式消费标注数据。 */
-    private String structuredData(List<String> flags, String level, String note,
-        ItemDefinitions definitions, run.halo.app.core.extension.content.Post post) {
-        var labels = new ArrayList<String>();
-        for (var flag : flags) {
-            labels.add(definitions.labelOf(PREFIX + flag));
-        }
-        var sb = new StringBuilder();
-        sb.append("<script type=\"application/ld+json\">")
-            .append("{\"@context\":{\"cleanup\":\"https://cleanup.zzrbk.xyz/ns#\"},")
-            .append("\"@type\":\"cleanup:AuthorReview\",")
-            .append("\"cleanup:post\":").append(jsonString(slug(post))).append(",")
-            .append("\"cleanup:flags\":[");
-        for (int i = 0; i < flags.size(); i++) {
-            if (i > 0) {
-                sb.append(',');
-            }
-            sb.append(jsonString(flags.get(i)));
-        }
-        sb.append("],\"cleanup:labels\":[");
-        for (int i = 0; i < labels.size(); i++) {
-            if (i > 0) {
-                sb.append(',');
-            }
-            sb.append(jsonString(labels.get(i)));
-        }
-        sb.append("],\"cleanup:level\":").append(jsonString(level))
-            .append(",\"cleanup:note\":").append(jsonString(note))
-            .append(",\"cleanup:itemCount\":").append(flags.size())
-            .append("}</script>");
-        return sb.toString();
-    }
-
-    private static String slug(run.halo.app.core.extension.content.Post post) {
-        return post.getSpec() == null || post.getSpec().getSlug() == null
-            ? "" : post.getSpec().getSlug();
-    }
-
     private static String trim(String value, int max) {
         return value.length() <= max ? value : value.substring(0, max) + "…";
-    }
-
-    /** JSON 字符串转义，同时把 < 转义为 \u003c，避免 </script> 提前闭合脚本标签。 */
-    private static String jsonString(String value) {
-        var sb = new StringBuilder("\"");
-        for (int i = 0; i < value.length(); i++) {
-            var c = value.charAt(i);
-            switch (c) {
-                case '"' -> sb.append("\\\"");
-                case '\\' -> sb.append("\\\\");
-                case '\n' -> sb.append("\\n");
-                case '\r' -> sb.append("\\r");
-                case '\t' -> sb.append("\\t");
-                case '<' -> sb.append("\\u003c");
-                default -> {
-                    if (c < 0x20) {
-                        sb.append(String.format("\\u%04x", (int) c));
-                    } else {
-                        sb.append(c);
-                    }
-                }
-            }
-        }
-        return sb.append('"').toString();
     }
 
     private static String escapeHtml(String value) {

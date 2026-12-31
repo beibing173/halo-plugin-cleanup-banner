@@ -1,8 +1,8 @@
 # 作者自评
 
-一个 Halo 2.x 插件。作者在编辑文章时给文章打上**结构化状态标注**，前台在标题下方、正文上方按站点级配置统一渲染自评框，同时输出可供主题消费的结构化数据，并提供跨文章的汇总查询接口。
+一个 Halo 2.x 插件，用于管理「哪些文章还需要完善」。作者在编辑文章时打上**结构化状态标注**，后台插件详情页出现「待完善文章」工作台（清单、筛选、计数统计、跳转编辑），前台在标题下方、正文上方按站点级配置统一渲染自评框。
 
-与「在正文开头手写一段说明」不同，标注值保存在文章的 `metadata.annotations` 中，是可查询、可统计、可跨文章聚合的数据；展示外观由插件设置统一控制，与主题模板无关。
+核心是跨文章的聚合：标注值保存在文章的 `metadata.annotations` 中，是可查询、可统计、可跨文章聚合的数据。在正文开头手写一段说明无法产生全站待完善清单、按状态筛选和统计，也无法让外观由插件设置统一控制。
 
 ## 功能
 
@@ -19,17 +19,22 @@
 - 五个自评项的名称、说明、顺序与启用状态可在设置中编辑；文案会同步用于前台渲染和汇总接口的标签。
 - 配置通过 `ReactiveSettingFetcher` 读取，带缓存且随配置变更自动刷新。
 
+**后台工作台**
+
+- 通过官方 `plugin:self:tabs:create` 扩展点，在插件详情页注册「待完善文章」选项卡。
+- 顶部为计数统计（匹配文章数、各完善程度、各标注项），下方为标注项与完善程度筛选，列表显示标题、状态徽标、标注标签、作者说明摘要、修改时间，并可跳转文章编辑页与前台文章页。
+- 含加载中、空状态、错误提示、刷新按钮；只读，不修改文章内容。
+
 **渲染与结构化输出**
 
 - 按配置把自评框前置到 `post.content`，位置即标题之后、正文之前；不修改主题模板。
-- 在 `.cleanup-self-note` 上输出 `data-cleanup-flags`、`data-cleanup-level`、`data-cleanup-count`、`data-cleanup-note` 等属性。
-- 可选输出插件自有命名空间的 JSON-LD（`cleanup:AuthorReview`），供主题或第三方按结构化方式消费。
-- 主题无关：使用原生 `<details>` 折叠与内联 CSS 变量，不加载外部脚本、字体或 CDN。
+- 在 `.cleanup-self-note` 上输出 `data-cleanup-flags`、`data-cleanup-level`、`data-cleanup-count`、`data-cleanup-note` 等属性，供主题读取。
+- 主题无关：使用原生 `<details>` 折叠与内联 CSS 变量，跟随系统配色使用 `light-dark()`；不向正文注入 `<script>` 或 `<style>` 标签，不加载外部脚本、字体或 CDN。
 
 **跨文章汇总查询**
 
-- `GET /apis/console.api.cleanup.zzrbk.xyz/v1alpha1/reviews`：聚合所有已发布且带标注的文章，返回标题、slug、permalink、标注项、标签、完善程度、作者说明、最后修改时间，以及各项计数统计。
-- 支持 `flag`、`level`、`size` 查询参数；只读、有扫描上限（1000 篇）与 10 秒超时，异常时降级为空结果，不参与前台文章渲染。
+- `GET /apis/console.api.cleanup.zzrbk.xyz/v1alpha1/reviews`：聚合所有已发布且带标注的文章，返回标题、slug、permalink、标注项、标签、完善程度、作者说明、最后修改时间，以及各项计数统计与中文标签映射。
+- 支持 `flag`、`level`、`size` 查询参数；只读、有扫描上限（1000 篇）与 10 秒超时，异常时记录日志并降级为空结果，不参与前台文章渲染。
 - 接口位于 `console.api.*` 组，默认仅超级管理员可访问；附最小权限角色模板 `cleanup-banner-role-view-reviews`（仅 `reviews` 的 `list`），可按需分配给其他角色。
 
 **边界**
@@ -44,8 +49,9 @@
 
 ## 安装
 
-1. 构建：`./gradlew clean build -Pversion=1.1.0`，产物在 `build/libs`。
-2. 在 Halo 管理后台「插件」中上传并启用 JAR，确认版本 `1.1.0`、状态「已启用」。
+1. 构建前端：`cd ui && pnpm install && pnpm build`，产物在 `ui/build/dist`（`main.js` 与 `style.css`）。
+2. 构建插件：回到项目根目录执行 `./gradlew clean build -Pversion=2.0.0`，Gradle 会把前端产物复制到 `build/resources/main/console` 并打进 JAR；产物在 `build/libs`。
+3. 在 Halo 管理后台「插件」中上传并启用 JAR，确认版本 `2.0.0`、状态「已启用」。
 3. 在插件详情页「设置」中按需调整展示与自评项，保存后立即生效。
 
 **安装启用后前台不会自动出现任何东西。** 本插件是逐篇手动标注的设计，必须在文章里标注后才会显示。标注项在文章设置抽屉底部的「元数据」区，不在编辑器工具栏上。
@@ -62,6 +68,12 @@
 
 ![后台标注位置（① 设置 → ② 元数据 → ③ 抽屉保存）](./docs/where-to-check.png)
 
+## 查看待完善文章
+
+进入「插件」→ 点击「作者自评」→「待完善文章」选项卡。页面顶部是计数统计，中间可按标注项和完善程度筛选，列表中的「编辑文章」可跳转该文章的编辑页，标题可跳转前台文章页。没有标注文章时显示空状态提示。
+
+![后台待完善文章工作台](./docs/review-list.png)
+
 ## 插件设置
 
 设置位于插件详情页，分两组：
@@ -75,7 +87,7 @@
 | general | `collapsible` | false | 默认折叠 |
 | general | `showCount` | true | 显示标记项数量 |
 | general | `showModifiedTime` | false | 显示文章最后修改日期 |
-| general | `showStructuredData` | true | 输出 JSON-LD 与 data-* 属性 |
+| general | `showStructuredData` | true | 输出 data-* 结构化属性（供主题读取） |
 | items | `definitions` | 5 个内置项 | 每项含 `key`、`label`、`description`、`enabled` |
 
 ## 自定义与扩展
@@ -98,7 +110,7 @@
 
 **第三层：主题侧消费结构化数据**
 
-主题可以用 `data-cleanup-*` 属性或 `cleanup:AuthorReview` JSON-LD 自行设计样式、做筛选页或统计展示，无需改动插件代码；详见「结构化数据」与「汇总接口」两节。
+主题可以用 `data-cleanup-*` 属性或汇总接口返回的数据自行设计样式、做筛选页或统计展示，无需改动插件代码；详见「结构化数据」与「汇总接口」两节。
 
 **欢迎提交 PR**
 
@@ -113,18 +125,7 @@ data-cb-theme="light" data-cleanup-flags="messy,draft"
 data-cleanup-level="wip" data-cleanup-count="2" data-cleanup-note="……"
 ```
 
-开启 `showStructuredData` 时额外输出：
-
-```html
-<script type="application/ld+json">
-{"@context":{"cleanup":"https://cleanup.zzrbk.xyz/ns#"},"@type":"cleanup:AuthorReview",
- "cleanup:post":"example-post","cleanup:flags":["messy"],
- "cleanup:labels":["内容过于杂乱"],"cleanup:level":"wip",
- "cleanup:note":"……","cleanup:itemCount":1}
-</script>
-```
-
-所有作者输入与设置文案在写入 HTML 前都会转义，JSON 中的 `<` 会转成 `\u003c`，避免注入。
+这些属性由 `showStructuredData` 控制开关。所有作者输入与设置文案在写入 HTML 前都会经 `escapeHtml` 转义；插件不向正文注入任何脚本或样式标签。
 
 ## 汇总接口
 
@@ -141,11 +142,13 @@ GET /apis/console.api.cleanup.zzrbk.xyz/v1alpha1/reviews?flag=messy&level=wip&si
 | `level` | 按完善程度筛选：`draft` / `wip` / `reviewed` |
 | `size` | 返回条数，1–100，默认 20 |
 
-响应包含 `total`（匹配总数）、`returned`、`items` 和 `summary`（`flagCounts`、`levelCounts`）。接口只读，需要登录且具备相应权限；超级管理员默认可用，其他角色在「用户与角色」中分配「查看自评汇总」角色模板。
+响应包含 `total`（匹配总数）、`returned`、`items` 和 `summary`（`flagCounts`、`levelCounts`、`flagLabels`）。`flagLabels` 提供标注键到中文名称的映射，供前台下拉框直接使用；改过设置里的自评项名称后，这里与前台标签同步变化。
+
+接口只读，需要登录且具备相应权限；超级管理员默认可用，其他角色在「用户与角色」中分配「查看自评汇总」角色模板。后台「待完善文章」工作台即通过该接口取数。
 
 ## 升级
 
-覆盖安装新版 JAR 后重启 Halo。已有标注数据保存在文章元数据中，不需要迁移；1.1.0 新增设置分组会自动使用表单默认值初始化。从 1.0.0 升级时，`cleanup.level` 与 `cleanup.note` 为空不影响原有渲染。
+覆盖安装新版 JAR 后重启 Halo。已有标注数据保存在文章元数据中，不需要迁移；新增设置分组会自动使用表单默认值初始化。从 1.x 升级时，`cleanup.level` 与 `cleanup.note` 为空不影响原有渲染；2.0.0 移除了 JSON-LD 输出与自造命名空间，只保留 `data-*` 属性，改动见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 卸载
 
@@ -170,17 +173,19 @@ GET /apis/console.api.cleanup.zzrbk.xyz/v1alpha1/reviews?flag=messy&level=wip&si
 
 - 自评框随 `post.content` 一起渲染，因此位于正文容器内部、正文内容之前。极少数使用 `th:text` 或自行拆分正文的主题需要按标准方式渲染 `post.content`。
 - `definitions` 固定五项，新增标注键需改资源文件并重新构建。
-- 汇总接口为按需查询，单次最多扫描 1000 篇文章，超出部分不计入统计。
+- 汇总接口为按需查询，单次最多扫描 1000 篇文章、返回 100 条，超出部分不计入显示；工作台为只读视图，修改标注需到文章编辑页操作。
+- `auto` 配色依赖浏览器对 CSS `light-dark()` 的支持；不支持时回退为浅色。
 
 ## 界面截图
 
 - [后台标注位置](./docs/where-to-check.png)：① 设置 → ② 元数据 → ③ 抽屉保存
+- [待完善文章工作台](./docs/review-list.png)：清单、筛选与统计
 - [展示设置](./docs/settings-general.png)：插件详情页「展示设置」表单
 - [自评项](./docs/settings-items.png)：插件详情页「自评项」表单
 
 ## 功能与兼容性验证
 
-已在本地干净 Halo 2.23.0 实例（JDK 21、H2、theme-earth 1.13.1）完成安装、启用、设置保存、逐篇标注与渲染、结构化数据、汇总接口筛选与统计、停用、启用、卸载、重装、重启验证，记录见 [ACCEPTANCE.md](./ACCEPTANCE.md)。
+已在本地干净 Halo 2.23.0 实例（JDK 21、H2、theme-earth 1.13.1）完成安装、启用、设置保存、逐篇标注与渲染、后台工作台、汇总接口筛选与统计、停用、启用、卸载、重装、重启验证；Chromium 实机验证工作台无 JS 异常。记录见 [ACCEPTANCE.md](./ACCEPTANCE.md)，全量条款自查见 [COMPLIANCE.md](./COMPLIANCE.md)。
 
 声明兼容范围为 `>=2.23.0`；更高版本未逐一实机测试。插件不依赖主题模板，仅要求主题按标准方式渲染 `post.content`，因此不修改主题文件即可使用。
 

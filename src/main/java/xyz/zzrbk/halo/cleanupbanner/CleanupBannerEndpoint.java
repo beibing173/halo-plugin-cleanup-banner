@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -32,6 +34,7 @@ import run.halo.app.plugin.ReactiveSettingFetcher;
 public class CleanupBannerEndpoint implements CustomEndpoint {
 
     public static final String API_GROUP = "console.api.cleanup.zzrbk.xyz";
+    private static final Logger log = LoggerFactory.getLogger(CleanupBannerEndpoint.class);
     private static final int MAX_SIZE = 100;
     private static final int MAX_SCAN = 1000;
 
@@ -75,6 +78,8 @@ public class CleanupBannerEndpoint implements CustomEndpoint {
                 .collectList()
                 .map(matched -> result(matched, size, definitions)))
             .timeout(Duration.ofSeconds(10))
+            .doOnError(error -> log.warn("Failed to aggregate post reviews, returning empty result: {}",
+                error.toString()))
             .onErrorResume(error -> Mono.just(ReviewResult.empty()))
             .flatMap(result -> ServerResponse.ok()
                 .contentType(MediaType.APPLICATION_JSON)
@@ -90,11 +95,14 @@ public class CleanupBannerEndpoint implements CustomEndpoint {
 
     private static ReviewSummary summary(List<ReviewItem> items, ItemDefinitions definitions) {
         var flags = new LinkedHashMap<String, Long>();
+        var labels = new LinkedHashMap<String, String>();
         for (var definition : definitions.effective()) {
             var key = definition.key().startsWith(CleanupBannerPostContentHandler.PREFIX)
                 ? definition.key().substring(CleanupBannerPostContentHandler.PREFIX.length())
                 : definition.key();
             flags.put(key, 0L);
+            labels.put(key, definition.label() == null || definition.label().isBlank()
+                ? key : definition.label());
         }
         var levels = new LinkedHashMap<String, Long>();
         for (var level : List.of("draft", "wip", "reviewed")) {
@@ -108,7 +116,7 @@ public class CleanupBannerEndpoint implements CustomEndpoint {
                 levels.merge(item.level(), 1L, Long::sum);
             }
         }
-        return new ReviewSummary(items.size(), flags, levels);
+        return new ReviewSummary(items.size(), flags, levels, labels);
     }
 
     private static ReviewItem toItem(Post post, ItemDefinitions definitions) {
@@ -174,7 +182,7 @@ public class CleanupBannerEndpoint implements CustomEndpoint {
                                ReviewSummary summary) {
         public static ReviewResult empty() {
             return new ReviewResult(0, 0, List.of(),
-                new ReviewSummary(0, Map.of(), Map.of()));
+                new ReviewSummary(0, Map.of(), Map.of(), Map.of()));
         }
     }
 
@@ -184,6 +192,7 @@ public class CleanupBannerEndpoint implements CustomEndpoint {
     }
 
     public record ReviewSummary(int matched, Map<String, Long> flagCounts,
-                                Map<String, Long> levelCounts) {
+                                Map<String, Long> levelCounts,
+                                Map<String, String> flagLabels) {
     }
 }

@@ -12,7 +12,7 @@ spec:
   repo: https://github.com/beibing173/halo-plugin-cleanup-banner
   issues: https://github.com/beibing173/halo-plugin-cleanup-banner/issues
   displayName: "作者自评"
-  description: "逐篇标注文章状态，配置化展示自评框，并提供结构化数据与跨文章汇总查询"
+  description: "逐篇标注文章完善状态，前台展示作者自评框，后台提供跨文章的待完善清单与统计"
   settingName: cleanup-banner-settings
   configMapName: cleanup-banner-configmap
   license:

@@ -4,7 +4,7 @@ plugins {
 }
 
 group 'xyz.zzrbk.halo.cleanupbanner'
-version = providers.gradleProperty('version').getOrElse('1.1.0')
+version = providers.gradleProperty('version').getOrElse('2.0.0')
 
 repositories {
     maven { url 'https://mirrors.tencent.com/nexus/repository/maven-public/' }
@@ -26,6 +26,18 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
     options.release = 21
+}
+
+// Halo 2.23.0 从 JAR 的 console/main.js 与 console/style.css 加载 IIFE 插件 UI。
+// 前端产物由 ui 目录的 pnpm build 生成，这里复制进构建资源目录随 JAR 打包。
+tasks.register('copyUiBundle', Copy) {
+    from layout.projectDirectory.dir('ui/build/dist')
+    into layout.buildDirectory.dir('resources/main/console')
+    dependsOn tasks.named('processResources')
+}
+
+tasks.named('classes') {
+    dependsOn tasks.named('copyUiBundle')
 }
 
 halo {

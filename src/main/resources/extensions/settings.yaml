@@ -45,7 +45,7 @@ spec:
           value: false
         - $formkit: switch
           name: showStructuredData
-          label: 输出结构化数据（JSON-LD 与 data-* 属性）
+          label: 输出 data-* 结构化属性（供主题读取）
           value: true
 
     - group: items

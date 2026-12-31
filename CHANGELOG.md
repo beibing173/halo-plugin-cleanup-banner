@@ -1,5 +1,30 @@
 # 更新日志
 
+## 2.0.0
+
+按应用市场审核指南全量条款重做，把插件从「前台显示一段自评文案」升级为「跨文章状态管理工作台」。
+
+**核心场景**
+
+- 新增后台「待完善文章」工作台：通过官方 `plugin:self:tabs:create` 扩展点注册在插件详情页，提供计数统计、按标注项/完善程度筛选、文章清单、跳转编辑与前台文章页、加载/空/错误状态与刷新。
+- 前端按官方脚手架 `@halo-dev/ui-plugin-bundler-kit` 的 `viteConfig` 构建，因目标为 `>=2.23.0` 使用 IIFE 格式，产物 `console/main.js` 与 `console/style.css` 由 Gradle 复制进 JAR。
+- 汇总接口 `summary` 新增 `flagLabels`（标注键到中文名称映射），供工作台下拉框使用。
+
+**按全量条款清理的风险**
+
+- 移除 JSON-LD `cleanup:AuthorReview` 输出与自造命名空间 `https://cleanup.zzrbk.xyz/ns#`，不再向 `post.content` 注入 `<script>` 标签（4.6 / 1.5 / 4.1）。
+- 移除 `auto` 配色的 `<style>` 标签注入，改用内联 CSS `light-dark()` + `color-scheme`（同上）。
+- `showStructuredData` 语义调整为「输出 data-* 结构化属性」，配置开关现在真正控制属性输出。
+- 汇总接口异常降级增加日志，去除 JSON-LD 相关的冗余代码与死代码（4.6）。
+- 新增 `COMPLIANCE.md`：按 `review-guidelines-v2026.09.07` 逐条自查 1.x–5.x 全部条款与提交前检查。
+
+**文档与制品**
+
+- README 重写主场景、安装（含前端构建步骤）、工作台使用、结构化数据、已知限制与截图；新增 `docs/review-list.png` 真实界面截图。
+- `plugin.yaml` 的 `description` 更新为实际功能描述；完整变更见 `RESUBMISSION.md`。
+
+从 1.x 升级无需迁移数据：标注仍在 `metadata.annotations`，设置使用表单默认值初始化；仅 JSON-LD 输出不再提供。
+
 ## 1.1.0
 
 按应用市场审核意见整改，并把插件从「拼接固定文案」升级为「结构化内容状态管理」。

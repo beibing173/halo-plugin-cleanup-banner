@@ -1,0 +1,24 @@
+{
+  "name": "halo-cleanup-banner-ui",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@halo-dev/api-client": "2.28.0",
+    "@halo-dev/components": "2.28.0",
+    "@halo-dev/ui-plugin-bundler-kit": "2.28.0",
+    "@halo-dev/ui-shared": "2.28.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "vue": "^3.5.13"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
